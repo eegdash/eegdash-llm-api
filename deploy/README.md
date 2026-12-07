@@ -19,11 +19,14 @@ Version 1.0.4 is a release candidate; deployment to the existing service is a se
 
 ## Deployment prerequisites
 
-- Select the immutable service revision and its pinned library before building.
-  The vendored prompt matches library 0.1.2 and the 15 examples are unchanged.
-- The application has no authentication. Keep the loopback bind and trusted
-  internal network, or configure the optional authenticated reverse proxy before
-  exposing any tagging, queue or cache endpoint.
+- Check out a release tag or commit before building; the image installs the
+  library revision pinned in `requirements.lock`. The vendored prompt and 15
+  examples match library 0.1.3, unchanged from 0.1.2.
+- Set `TAGGER_API_KEY` in `deploy/.env`. Tagging, enqueueing and cache deletion
+  require it as the `X-API-Key` header and return 503 while it is unset. Read
+  routes (health, cached tags, cache and queue status) need no key, so keep the
+  loopback bind and trusted internal network, or configure the optional reverse
+  proxy, before exposing the service.
 - Provide the model credential and catalogue administrator token via the
   environment file, never in the image. Review metadata before model submission;
   local dataset documentation need not be public.
@@ -42,6 +45,7 @@ Version 1.0.4 is a release candidate; deployment to the existing service is a se
 ```bash
 git clone https://github.com/eegdash/eegdash-llm-api.git /home/sccn/eegdash-llm-api
 cd /home/sccn/eegdash-llm-api
+git checkout v1.0.4   # the release to deploy (tag or commit)
 cp deploy/.env.prod.example deploy/.env && chmod 600 deploy/.env   # then fill in secrets
 docker-compose -p eegdash-llm-tagger -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
 ```
