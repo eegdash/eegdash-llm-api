@@ -1,0 +1,35 @@
+# Publishes the service image to the GitHub Container Registry for each release,
+# as ghcr.io/eegdash/eegdash-llm-api:<version>.
+name: Publish container image
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the package version
+        id: version
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          test "v${version}" = "${GITHUB_REF_NAME}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile.prod
+          push: true
+          tags: ghcr.io/eegdash/eegdash-llm-api:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/eegdash/eegdash-llm-api
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.licenses=MIT
