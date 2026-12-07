@@ -40,7 +40,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.prod
-    image: eegdash-llm-tagger:1.0.3
+    image: eegdash-llm-tagger:1.0.4
     container_name: tagger-api
     # Internal only — public access is through Caddy (tagger.eegdash.org).
     expose:
@@ -53,6 +53,12 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?set in .env}
+      # X-API-Key for /tag, /tag/enqueue*, DELETE /cache*. Not a compose-level
+      # requirement (an old .env must not break worker-only commands); if it is
+      # empty the app returns 503 on those routes.
+      TAGGER_API_KEY: ${TAGGER_API_KEY:-}
+      # Optional comma-separated override of the sync /tag clone allowlist.
+      TAGGER_ALLOWED_GIT_PREFIXES: ${TAGGER_ALLOWED_GIT_PREFIXES:-}
       LLM_MODEL: ${LLM_MODEL:-openai/gpt-5.2}
       POSTGRES_URL: postgresql://${POSTGRES_USER:-tagger}:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/${POSTGRES_DB:-eegdash_queue}
       # Explicit v2 configuration copied from the pinned library release.
@@ -72,6 +78,8 @@ services:
       - internal
       - edge
     restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
       interval: 30s
@@ -85,7 +93,7 @@ services:
           cpus: "1.0"
 
   worker:
-    image: eegdash-llm-tagger:1.0.3
+    image: eegdash-llm-tagger:1.0.4
     container_name: tagger-worker
     command: ["python", "-m", "src.services.worker"]
     environment:
@@ -117,6 +125,8 @@ services:
       - internal
       - edge
     restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     deploy:
       resources:
         limits:

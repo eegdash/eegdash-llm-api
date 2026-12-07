@@ -133,7 +133,7 @@ def test_sync_failure_returns_http_error_instead_of_successful_unknown():
     service = Mock()
     service.tag.return_value = {"error": "LLM call failed", "from_cache": False}
     with patch.object(api, "orchestrator", service):
-        response = TestClient(api.app).post("/api/v1/tag", json={"dataset_id": "ds-test", "source_url": "https://example.invalid"})
+        response = TestClient(api.app).post("/api/v1/tag", json={"dataset_id": "ds-test", "source_url": "https://github.com/OpenNeuroDatasets/ds-test"})
     assert response.status_code == 502
     assert response.json()["detail"] == "LLM call failed"
 
@@ -151,7 +151,7 @@ def test_api_preserves_structured_reasoning_and_request_provenance(sample_taggin
     cache.get_any_for_dataset.return_value = {"result": result}
     with patch.object(api, "orchestrator", service), patch.object(api, "cache", cache):
         client = TestClient(api.app)
-        response = (client.post("/api/v1/tag", json={"dataset_id": "ds-test", "source_url": "https://example.invalid"})
+        response = (client.post("/api/v1/tag", json={"dataset_id": "ds-test", "source_url": "https://github.com/OpenNeuroDatasets/ds-test"})
                     if route == "fresh" else client.get("/api/v1/tags/ds-test"))
     assert response.status_code == 200
     assert response.json()["request_provenance"] == provenance

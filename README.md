@@ -4,6 +4,17 @@ REST API service for tagging EEG/MEG datasets using LLM-based classification. Th
 
 > **Production deployment:** the full stack (Postgres queue + API + worker) is deployed on the `indexing` host. For deploy steps and day-to-day usage commands see **[`deploy/README.md`](deploy/README.md)**; for the architecture, security model, and test plan see **[`deploy/DEPLOYMENT_PLAN.md`](deploy/DEPLOYMENT_PLAN.md)**. The rest of this file documents local/dev usage.
 
+## Version 1.0.4: security review merged
+
+This release merges the 18 November 2026 security review from `main`. The
+tagging, enqueue and cache-deletion routes require `X-API-Key` equal to
+`TAGGER_API_KEY` and return 503 when it is unset. The synchronous route clones
+only from allowlisted GitHub organisations (`TAGGER_ALLOWED_GIT_PREFIXES`),
+without redirects or credential prompts, and validates dataset ids. Request
+bodies are limited to 4 MiB, synchronous tagging runs one request at a time off
+the event loop, and dependency floors patch known advisories. The service pins
+library 0.1.3. Labelling behaviour is unchanged from 1.0.3.
+
 ## Version 1.0.3: ingestion snapshot adapter
 
 `python -m src.ingestion dataset.json > enqueue-request.json` prepares a batch
@@ -129,6 +140,7 @@ curl http://localhost:8000/health
 ```bash
 # Tag a dataset
 curl -X POST http://localhost:8000/api/v1/tag \
+  -H "X-API-Key: $TAGGER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "dataset_id": "ds001234",
@@ -348,6 +360,7 @@ curl http://localhost:8000/health
 
 # Check if API key is valid
 curl http://localhost:8000/api/v1/tag \
+  -H "X-API-Key: $TAGGER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"dataset_id": "test", "source_url": "https://github.com/OpenNeuroDatasets/ds000001"}'
 ```
@@ -359,10 +372,11 @@ curl http://localhost:8000/api/v1/tag \
 curl http://localhost:8000/api/v1/cache/stats
 
 # Clear cache if corrupted
-curl -X DELETE http://localhost:8000/api/v1/cache
+curl -X DELETE http://localhost:8000/api/v1/cache -H "X-API-Key: $TAGGER_API_KEY"
 
 # Force refresh a specific dataset
 curl -X POST http://localhost:8000/api/v1/tag \
+  -H "X-API-Key: $TAGGER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"dataset_id": "ds001234", "source_url": "...", "force_refresh": true}'
 ```
@@ -442,6 +456,7 @@ Expected response should include `"queue_enabled": true`.
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/tag/enqueue \
+  -H "X-API-Key: $TAGGER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "dataset_id": "ds003645",
@@ -846,6 +861,8 @@ The `MongoDBHttpUpdater` only depends on `httpx` and the standard library, so it
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `OPENROUTER_API_KEY` | Yes | - | OpenRouter.ai API key |
+| `TAGGER_API_KEY` | Yes (for tagging / cache deletion) | - | Required `X-API-Key` for `POST /api/v1/tag`, `/tag/enqueue*`, `DELETE /api/v1/cache*`; those routes return 503 when unset |
+| `TAGGER_ALLOWED_GIT_PREFIXES` | No | OpenNeuroDatasets, nemarDatasets, nemarOrg on GitHub | Comma-separated URL prefixes `source_url` must start with |
 | `LLM_MODEL` | No | `openai/gpt-5.2` | LLM model to use |
 | `CACHE_DIR` | No | `/tmp/eegdash-llm-api/cache` | Cache directory path |
 | `FEW_SHOT_PATH` | No | (library default) | Override few-shot examples path |

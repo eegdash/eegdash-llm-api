@@ -16,6 +16,11 @@ and mocks. `LLM_API_BASE` selects an OpenAI-compatible endpoint per tagger insta
 The default model is `openai/gpt-5.2`. `POSTGRES_URL` enables queue endpoints.
 Workers require Postgres and either `EEGDASH_API_URL`/`EEGDASH_ADMIN_TOKEN` or a
 direct `MONGODB_URL`. Do not point tests at production resources.
+`TAGGER_API_KEY` gates `POST /api/v1/tag`, `/tag/enqueue*` and `DELETE /api/v1/cache*`
+through the `X-API-Key` header; unset, those routes return 503.
+`TAGGER_ALLOWED_GIT_PREFIXES` (comma-separated) overrides the `source_url` allowlist
+in `orchestrator.py`. Unit tests bypass both through an autouse fixture in
+`tests/conftest.py`.
 
 Model/transport/parse failures propagate as `TaggingError`. A valid `Unknown`
 label is not a failed call. Failed calls must never enter the cache or catalogue.
