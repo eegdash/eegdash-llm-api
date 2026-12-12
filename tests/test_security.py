@@ -176,7 +176,10 @@ def test_enqueue_still_validates_dataset_id(client):
 def test_clone_repo_guards_before_subprocess(monkeypatch, tmp_path, url, dataset_id):
     from src.services.orchestrator import TaggingOrchestrator
     monkeypatch.delenv("TAGGER_ALLOWED_GIT_PREFIXES", raising=False)
-    orch = TaggingOrchestrator(tagger=None, cache=None)
+    # Only the clone guard is under test; skip the constructor, which derives
+    # the cache identity from a real tagger.
+    orch = TaggingOrchestrator.__new__(TaggingOrchestrator)
+    orch.clone_timeout = 120
     with patch("src.services.orchestrator.subprocess.run") as run:
         with pytest.raises(RuntimeError):
             orch._clone_repo(url, dataset_id, str(tmp_path))
@@ -188,7 +191,10 @@ def test_clone_repo_disables_redirects_and_prompts(monkeypatch, tmp_path):
 
     from src.services.orchestrator import TaggingOrchestrator
     monkeypatch.delenv("TAGGER_ALLOWED_GIT_PREFIXES", raising=False)
-    orch = TaggingOrchestrator(tagger=None, cache=None)
+    # Only the clone guard is under test; skip the constructor, which derives
+    # the cache identity from a real tagger.
+    orch = TaggingOrchestrator.__new__(TaggingOrchestrator)
+    orch.clone_timeout = 120
     with patch("src.services.orchestrator.subprocess.run") as run:
         run.return_value = Mock(returncode=0, stderr=b"")
         orch._clone_repo(OPENNEURO, "ds002718", str(tmp_path))
