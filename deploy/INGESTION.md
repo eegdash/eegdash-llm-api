@@ -2,8 +2,8 @@
 
 The public EEGDash ingestion workflow and this tagger service are separate
 components. Version 1.0.3 supplies an offline adapter, not an automatic scheduler
-or a production deployment. The source catalogue keeps its BSD licence; this
-service remains MIT.
+or a production deployment. The source catalogue keeps its own BSD licence and
+copyright notice; this service is separately licensed under BSD-3-Clause.
 
 ## Prepare and inspect a request
 

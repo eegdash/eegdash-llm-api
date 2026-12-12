@@ -324,7 +324,7 @@ requires-dist = [
     { name = "anyio", specifier = ">=4.14.2" },
     { name = "certifi", specifier = ">=2026.10.18" },
     { name = "dnspython", specifier = ">=2.9.2" },
-    { name = "eegdash-tagger", git = "https://github.com/eegdash/eegdash-llm-tagger.git?rev=480f43558c78a0fd1980032b6fa18dac8eee7d07" },
+    { name = "eegdash-tagger", git = "https://github.com/eegdash/eegdash-llm-tagger.git?rev=a4b55b0378b32f0a9128807fd4275e1a364ce5de" },
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "httpx", specifier = ">=0.24.0" },
     { name = "idna", specifier = ">=3.15" },
@@ -347,7 +347,7 @@ provides-extras = ["dev"]
 [[package]]
 name = "eegdash-tagger"
 version = "0.1.3"
-source = { git = "https://github.com/eegdash/eegdash-llm-tagger.git?rev=480f43558c78a0fd1980032b6fa18dac8eee7d07#480f43558c78a0fd1980032b6fa18dac8eee7d07" }
+source = { git = "https://github.com/eegdash/eegdash-llm-tagger.git?rev=a4b55b0378b32f0a9128807fd4275e1a364ce5de#a4b55b0378b32f0a9128807fd4275e1a364ce5de" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "certifi" },

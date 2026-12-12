@@ -32,4 +32,4 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/eegdash/eegdash-llm-api
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=BSD-3-Clause

@@ -32,7 +32,7 @@ dnspython==2.9.2
     # via
     #   eegdash-llm-api
     #   pymongo
-eegdash-tagger @ git+https://github.com/eegdash/eegdash-llm-tagger.git@480f43558c78a0fd1980032b6fa18dac8eee7d07
+eegdash-tagger @ git+https://github.com/eegdash/eegdash-llm-tagger.git@a4b55b0378b32f0a9128807fd4275e1a364ce5de
     # via eegdash-llm-api
 fastapi==0.165.2
     # via eegdash-llm-api

@@ -7,7 +7,7 @@ name = "eegdash-llm-api"
 version = "1.0.4"
 description = "API service for EEGDash LLM Tagger with caching and orchestration"
 readme = "README.md"
-license = "MIT"
+license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11.5"
 authors = [
@@ -31,7 +31,7 @@ dependencies = [
     "psycopg[binary]>=3.1.0",  # Postgres driver (async-capable)
     "pymongo>=4.18.3",         # MongoDB driver for tag updates (BSON GHSA floor)
     # Immutable library revision tested with this service release.
-    "eegdash-tagger @ git+https://github.com/eegdash/eegdash-llm-tagger.git@480f43558c78a0fd1980032b6fa18dac8eee7d07",
+    "eegdash-tagger @ git+https://github.com/eegdash/eegdash-llm-tagger.git@a4b55b0378b32f0a9128807fd4275e1a364ce5de",
     "httpx>=0.24.0",
     "python-dotenv>=1.2.2",
     # Security floors for transitive deps (GHSA advisories, Nov 2026 review).
