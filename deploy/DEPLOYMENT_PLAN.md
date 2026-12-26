@@ -1,5 +1,13 @@
 # EEGDash LLM Tagger — Deployment Plan (`tagger.eegdash.org` on `indexing`)
 
+> Historical deployment record (June 2026). The version 1.0.1 release candidate
+> supersedes its build/dependency instructions; see [README.md](README.md).
+> This release work did not redeploy or revalidate production. The library now
+> bundles default configuration, dependencies use an immutable commit and lock,
+> and images use the `1.0.1` tag. The HTTP catalogue POST is an upsert: its
+> existence precheck cannot guarantee no insertion under concurrent deletion.
+> Treat the earlier `upsert=false` claim below as superseded by that correction.
+
 **Status: DEPLOYED (2026-06-18) — Layers 1–5 green; only optional public exposure remains.**
 The stack is live on `indexing` (`tagger-postgres`/`tagger-api`/`tagger-worker`, `restart:
 unless-stopped`). The async pipeline was validated end-to-end on production (ds002718 →
@@ -53,10 +61,10 @@ stays **server-provided** (user-provided would require new code you've excluded)
   **writes back to the production MongoDB** via the EEGDash admin endpoint. This is the
   only path that mutates real data.
 
-**Tagger dependency:** `pyproject.toml` declares
-`eegdash-tagger @ git+https://github.com/eegdash/eegdash-llm-tagger.git@main`, which is what
-pip (and so `deploy/Dockerfile.prod`) installs. `[tool.uv.sources]` points uv at a sibling
-`../eegdash-llm-tagger` checkout for development. Both repos are public.
+**Tagger dependency:** `pyproject.toml` pins `eegdash-tagger` to an immutable git revision
+of the public library repository. `deploy/Dockerfile.prod` installs from `requirements.lock`,
+exported from `uv.lock`. Update the revision and both lock files together for a release.
+Both repos are public.
 
 **Host facts (verified):** Caddy (auto-HTTPS) routes by **container name** on
 `eegdash-competition_backend`; `data.eegdash.org` → `eegdash-api:3000` →
